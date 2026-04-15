@@ -1,0 +1,131 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+
+// ============================================
+// AIAS Nível 2 - AI-Assisted
+// Exercício: Sistema de Pagamentos | Linguagem: Java
+// ============================================
+// Uso de IA:
+// - Gemini explicou a hierarquia de classes abstratas
+// - Gemini forneceu a sintaxe para formatação com BigDecimal e RoundingMode
+// - Gemini revisou a sintaxe e ajudou a encontrar erros durante o processo
+// - Pedi ao Gemini que comentasse o código em locais que fossem necessários
+//
+// Eu escrevi:
+// - Implementação das três subclasses (CartaoCredito, PIX, Boleto)
+// - Regras de validação (16 dígitos, 47 dígitos, chave não nula)
+// - Lógica de parcelamento utilizando RoundingMode.HALF_UP
+// - Rotina de testes no método main
+//
+// Testado em: OnlineGDB Java no dia 15/04/2026
+// ============================================
+
+abstract class Pagamento {
+    protected BigDecimal valor;
+    protected LocalDate dataCriacao;
+
+    public Pagamento(BigDecimal valor) {
+        this.valor = valor;
+        this.dataCriacao = LocalDate.now();
+    }
+
+    // Métodos abstratos que obrigam as subclasses a implementarem suas próprias lógicas
+    public abstract boolean validar();
+    public abstract void processar();
+
+    // Método concreto compartilhado por todas as subclasses
+    public String getValorFormatado() {
+        return "R$ " + valor.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+}
+
+class CartaoCredito extends Pagamento {
+    private String numero;
+    private int parcelas;
+
+    public CartaoCredito(BigDecimal v, String n, int p) {
+        super(v);
+        this.numero = n;
+        this.parcelas = p;
+    }
+
+    @Override
+    public boolean validar() {
+        // Valida se o número possui exatamente 16 dígitos e se as parcelas são válidas
+        return numero != null && numero.length() == 16 && parcelas >= 1;
+    }
+
+    @Override
+    public void processar() {
+        if (parcelas > 1) {
+            // Divide o valor garantindo o arredondamento correto com HALF_UP
+            BigDecimal vParcela = valor.divide(BigDecimal.valueOf(parcelas), 2, RoundingMode.HALF_UP);
+            System.out.println("[CARTAO] Processando " + parcelas + "x de R$ " + vParcela.toPlainString());
+        } else {
+            System.out.println("[CARTAO] Pagamento a vista: " + getValorFormatado());
+        }
+    }
+}
+
+class PIX extends Pagamento {
+    private String chave;
+
+    public PIX(BigDecimal v, String c) {
+        super(v);
+        this.chave = c;
+    }
+
+    @Override
+    public boolean validar() {
+        // Verifica se a chave PIX não é nula nem composta apenas por espaços
+        return chave != null && !chave.trim().isEmpty();
+    }
+
+    @Override
+    public void processar() {
+        System.out.println("[PIX] Transacao instantanea aprovada para a chave: " + chave + " | Valor: " + getValorFormatado());
+    }
+}
+
+class Boleto extends Pagamento {
+    private String codigoBarras;
+    private LocalDate dataVencimento;
+
+    public Boleto(BigDecimal v, String cod, LocalDate vencimento) {
+        super(v);
+        this.codigoBarras = cod;
+        this.dataVencimento = vencimento;
+    }
+
+    @Override
+    public boolean validar() {
+        // Verifica se o código de barras possui o padrão de 47 dígitos
+        return codigoBarras != null && codigoBarras.length() == 47;
+    }
+
+    @Override
+    public void processar() {
+        System.out.println("[BOLETO] Gerado com sucesso. Vencimento: " + dataVencimento + " | Valor: " + getValorFormatado());
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        // Criação de um vetor polimórfico de pagamentos
+        Pagamento[] operacoes = {
+            new CartaoCredito(new BigDecimal("1200.50"), "1234567812345678", 10),
+            new PIX(new BigDecimal("250.00"), "email@unifei.edu.br"),
+            new Boleto(new BigDecimal("99.90"), "34191090080000000000000000000000000000000000000", LocalDate.now().plusDays(3))
+        };
+
+        // Percorre e processa cada pagamento utilizando polimorfismo
+        for (Pagamento p : operacoes) {
+            if (p.validar()) {
+                p.processar();
+            } else {
+                System.out.println("[ERRO] Falha na validacao do pagamento de " + p.getValorFormatado());
+            }
+        }
+    }
+}

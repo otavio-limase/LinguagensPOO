@@ -1,0 +1,105 @@
+#include <iostream>
+#include <vector>
+#include <cmath>
+
+using namespace std;
+
+// ============================================
+// AIAS Nível 3 - AI-Informed
+// Exercício: Formas | Linguagem: C++
+// ============================================
+// Código gerado por IA:
+// - Gemini: declaração da classe abstrata e vetor polimórfico
+// - Gemini: revisou a sintaxe e ajudou a encontrar erros durante o processo
+// - Pedi ao Gemini que comentasse o código em locais que fossem necessários
+//
+// Modificações minhas:
+// - Implementação de TODAS as fórmulas de Área e Perímetro
+// - Inclusão da classe Triangulo (área base*altura/2, perim l1+l2+l3)
+// - Resolução do desafio: cálculo da soma total dos perímetros, não só das áreas
+// - Adição de construtores realistas
+//
+// Testado em: OnlineGDB C++ no dia 15/04/2026
+// ============================================
+
+class Forma {
+public:
+    virtual ~Forma() {}
+    // Métodos virtuais puros que impõem um contrato para as subclasses
+    virtual double calcular_area() const = 0;
+    virtual double calcular_perimetro() const = 0;
+    virtual string get_nome() const = 0;
+};
+
+class Retangulo : public Forma {
+private:
+    double largura, altura;
+public:
+    Retangulo(double l, double a) : largura(l), altura(a) {}
+    
+    // Área do retângulo: base * altura
+    double calcular_area() const override { return largura * altura; }
+    
+    // Perímetro do retângulo: soma de todos os lados
+    double calcular_perimetro() const override { return 2 * (largura + altura); }
+    string get_nome() const override { return "Retangulo"; }
+};
+
+class Circulo : public Forma {
+private:
+    double raio;
+public:
+    Circulo(double r) : raio(r) {}
+    
+    // Área do círculo: PI * r^2
+    double calcular_area() const override { return M_PI * raio * raio; }
+    
+    // Perímetro (circunferência): 2 * PI * r
+    double calcular_perimetro() const override { return 2 * M_PI * raio; }
+    string get_nome() const override { return "Circulo"; }
+};
+
+class Triangulo : public Forma {
+private:
+    double base, altura, lado1, lado2, lado3;
+public:
+    // Construtor exige os dados para calcular tanto a área quanto o perímetro corretamente
+    Triangulo(double b, double h, double l1, double l2, double l3) 
+        : base(b), altura(h), lado1(l1), lado2(l2), lado3(l3) {}
+    
+    // Área do triângulo: (base * altura) / 2
+    double calcular_area() const override { return (base * altura) / 2.0; }
+    
+    // Perímetro do triângulo: soma dos três lados
+    double calcular_perimetro() const override { return lado1 + lado2 + lado3; }
+    string get_nome() const override { return "Triangulo"; }
+};
+
+int main() {
+    // Criação do vetor polimórfico contendo diferentes tipos de formas
+    vector<Forma*> lista;
+    lista.push_back(new Retangulo(4, 6));
+    lista.push_back(new Circulo(5));
+    lista.push_back(new Triangulo(3, 4, 3, 4, 5)); // Triângulo retângulo válido
+
+    double somaAreas = 0;
+    double somaPerimetros = 0;
+
+    cout << "--- RELATORIO GEOMETRICO ---" << endl;
+    
+    // Laço for percorre o vetor chamando os métodos corretos via polimorfismo
+    for (auto f : lista) {
+        cout << f->get_nome() << " -> Area: " << f->calcular_area() 
+             << " | Perimetro: " << f->calcular_perimetro() << endl;
+        
+        somaAreas += f->calcular_area();
+        somaPerimetros += f->calcular_perimetro();
+        delete f; // Limpeza de memória
+    }
+    
+    cout << "\n----------------------------" << endl;
+    cout << "SOMA TOTAL DAS AREAS: " << somaAreas << endl;
+    cout << "SOMA TOTAL DOS PERIMETROS: " << somaPerimetros << endl;
+
+    return 0;
+}

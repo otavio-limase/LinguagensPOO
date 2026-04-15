@@ -1,0 +1,226 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// ============================================
+// AIAS Nível 2 - AI-Assisted
+// Exercício: Biblioteca | Linguagem: C++
+// ============================================
+// Uso de IA:
+// - Gemini relembrou como implementar classes em C++
+// - Gemini explicou como utilizar o tipo ENUM
+// - Gemini explicou como definir um método virtual em C++
+//
+// Eu escrevi:
+// - Implementação das regras de negócio
+// - Validações e tratamento de erros
+// - Refatoração do processo de empréstimo e devolução
+//
+// Testado em: OnlineGDB C++ no dia 01/04/2026
+// ============================================
+
+enum TipoUsuario{
+    PROFESSOR, ALUNO, VISITANTE
+};
+
+class Livro {
+    private:
+        string isbn, titulo, autor;
+        bool disponivel;
+    public:
+        Livro(){
+            this->isbn = "XXX-XX-XXXXX-XX-X";
+            this->titulo = "";
+            this->autor = "";
+            this->disponivel = true;
+            cout <<"O livro '" <<this->titulo<<"' foi criado com sucesso!"<<endl;
+        }
+        Livro(string is, string tit, string aut){
+            this->isbn = is;
+            this->titulo = tit;
+            this->autor = aut;
+            this->disponivel = true;
+            cout <<"O livro '" <<this->titulo<<"' foi criado com sucesso!"<<endl;
+        }
+        ~Livro(){
+            cout<<"Destruindo Livro "<<this->titulo<<" ."<<endl;
+        }
+        string get_isbn(){ return this->isbn; }
+        string get_titulo(){ return this->titulo; }
+        string get_autor(){ return this->autor; }
+        bool get_disponivel(){ return this->disponivel; }
+        
+        void set_isbn (string isb){
+            if (isb != ""){
+                this->isbn = isb;
+                cout<<"ISBN do livro "<<this->titulo<<" alterado com sucesso!"<<endl;
+            }
+            else cout<<"Insira um código válido"<<endl;
+        }
+        void set_titulo (string tit){
+            if (tit != ""){
+                this->titulo = tit;
+                cout<<"Título do livro número "<<this->isbn<<" alterado com sucesso!"<<endl;
+            }
+            else cout<<"Insira um nome válido"<<endl;
+        }
+        void set_autor (string aut){
+            if (aut != ""){
+                this->autor = aut;
+                cout<<"Autor do livro "<<this->titulo<<" alterado com sucesso!"<<endl;
+            }
+            else cout<<"Insira um nome válido"<<endl;
+        }
+        void set_disponibilidade (bool disp){
+            this->disponivel = disp;
+        }
+};
+
+class Usuario {
+    private:
+        string nome;
+        TipoUsuario tipo;
+        unsigned int id;
+        unsigned int livros;
+    
+    public:
+        Usuario(string n, unsigned int i, TipoUsuario t) {
+            this->nome = n;
+            this->id = i;
+            this->tipo = t;
+            this->livros = 0;
+            cout<<"Usuário de ID "<<this->id<<" criado com sucesso!"<<endl;
+        }
+        ~Usuario() {
+            cout << "Destruindo usuario: " << this->nome << endl;
+        }
+        
+        int get_limite_total() const {
+            switch (this->tipo) {
+                case PROFESSOR: return 5;
+                case ALUNO:     return 3;
+                case VISITANTE: return 1;
+                default:        return 0;
+            }
+        }
+        
+        virtual int calcularLimite() const {
+            return get_limite_total() - this->livros;
+        }
+        
+        void adicionar_livro() { this->livros++; }
+        void remover_livro() { if (this->livros > 0) this->livros--; }
+        
+        string get_nome() const { return this->nome; }
+        unsigned int get_id() const { return this->id; }
+        TipoUsuario get_tipo() const { return this->tipo; }
+        
+        void set_nome(string nom) {
+            if (nom != "" && nom.length() >= 3) { 
+                this->nome = nom;
+            } else {
+                cout << "O nome deve ter pelo menos 3 caracteres." << endl;
+            }
+        }
+
+        void set_tipo(TipoUsuario new_tipo) {
+            if (new_tipo == PROFESSOR || new_tipo == ALUNO || new_tipo == VISITANTE) {
+                this->tipo = new_tipo;
+            } else {
+                cout << "Tipo de usuario invalido." << endl;
+                this->tipo = VISITANTE;
+            }
+        }
+};
+
+class Emprestimo {
+    private:
+        Livro* livro;           
+        Usuario* usuario;       
+        int dataEmprestimo;
+        int dataDevolucao;
+        bool status_ativo;
+
+    public:
+        Emprestimo(Livro* l, Usuario* u, int dataEmp) {
+
+            if (l->get_disponivel() == false) {
+                cout << "O livro '" << l->get_titulo() << "' ja esta emprestado." << endl;
+                this->status_ativo = false;
+                return; 
+            }
+
+            if (u->calcularLimite() <= 0) {
+                cout << "O usuario '" << u->get_nome() << "' atingiu o limite maximo de emprestimos." << endl;
+                this->status_ativo = false;
+                return; 
+            }
+
+            this->livro = l;
+            this->usuario = u;
+            this->dataEmprestimo = dataEmp;
+            this->dataDevolucao = -1; //não foi devolvido ainda
+            this->status_ativo = true;
+            this->livro->set_disponibilidade(false); 
+            this->usuario->adicionar_livro();  
+            
+            cout << "Emprestimo do livro '" << this->livro->get_titulo() << "' para '" << this->usuario->get_nome() << "' realizado no dia " << this->dataEmprestimo << "!" << endl;
+        }
+
+        void realizar_devolucao(int dataDev) {
+            if (this->status_ativo == false || this->livro == nullptr) {
+                cout << "Este emprestimo ja esta encerrado ou é invalido." << endl;
+                return;
+            }
+
+            this->dataDevolucao = dataDev;
+            this->status_ativo = false;
+            this->livro->set_disponibilidade(true);
+            this->usuario->remover_livro();
+            
+            //Calcula Multa
+            double multa = calcularMulta();
+            
+            cout << "DEVOLUCAO: '" << this->livro->get_titulo() << "' devolvido por '" << this->usuario->get_nome() << "' no dia " << this->dataDevolucao << "." << endl;
+            if (multa > 0.0) {
+                cout << "Atraso detectado! Multa gerada: R$ " << multa << endl;
+            } else {
+                cout <<"Devolucao no prazo. Nenhuma multa gerada." << endl;
+            }
+        }
+
+        double calcularMulta() {
+            // Valida se livro existe e se ainda não foi devolvido
+            if (this->dataDevolucao == -1 || this->livro == nullptr) return 0.0;
+            int prazo_dias = 10; 
+            int dias_com_o_livro = this->dataDevolucao - this->dataEmprestimo;
+            if (dias_com_o_livro > prazo_dias) {
+                return (dias_com_o_livro - prazo_dias) * 1.0; 
+            }
+            return 0.0;
+        }
+};
+
+
+int main() {
+    
+    Livro livro1("1-978-8522031450", "O pequeno principe", " Antoine de Saint-Exupéry");
+    Livro livro2("978-8580572261", "A Culpa É das Estrelas", "John Green");
+
+    Usuario visitante1("João", 1, VISITANTE); //Cadastro visitante
+    cout << endl;
+
+    Emprestimo emp1(&livro1, &visitante1, 0); //Emprestimo
+    
+    Emprestimo emp2(&livro2, &visitante1, 1); //TEste limite
+    
+    cout << endl;
+    
+    emp1.realizar_devolucao(8); //Devolução OK
+    
+    Emprestimo emp3(&livro2, &visitante1, 9); //Restaurou limite?
+    
+    emp3.realizar_devolucao(24); //Teste multa
+
+    return 0;
+}

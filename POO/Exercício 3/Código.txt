@@ -1,0 +1,73 @@
+# ============================================
+# AIAS Nível 3 - AI-Informed
+# Exercício: Funcionários | Linguagem: Python
+# ============================================
+# Código gerado por IA:
+# - Gemini: estrutura inicial da classe base e herança
+# - Gemini: sugestão de uso do decorator @property
+# - Gemini: revisou a sintaxe e ajudou a encontrar erros durante o processo
+# - Pedi ao Gemini que comentasse o código em locais que fossem necessários
+#
+# Modificações minhas:
+# - Implementação das três subclasses exigidas (Gerente, Desenvolvedor, Estagiario)
+# - Adição de bônus específicos (20%, 10%, 0%)
+# - Implementação de validação rigorosa para impedir salário negativo no construtor
+# - Criação da lista polimórfica para exibição formatada como relatório
+#
+# Testado em: OnlineGDB Python no dia 15/04/2026
+# Tempo: 20 min (IA) + 40 min (modificações)
+# ============================================
+
+class Funcionario:
+    def __init__(self, nome, salario):
+        self._nome = nome
+        # Validação para garantir que o salário inserido nunca seja negativo
+        if salario < 0:
+            raise ValueError(f"Erro ao cadastrar {nome}: O salário não pode ser negativo!")
+        self._salario_base = salario
+
+    # @property permite acessar o método como se fosse um atributo (ex: obj.nome)
+    @property
+    def nome(self):
+        return self._nome
+
+    @property
+    def salario_base(self):
+        return self._salario_base
+
+    def calcular_salario(self):
+        return self._salario_base
+
+class Gerente(Funcionario):
+    def calcular_salario(self):
+        # Sobrescrita do método adicionando 20% de bônus ao salário base
+        return self._salario_base * 1.20
+
+class Desenvolvedor(Funcionario):
+    def calcular_salario(self):
+        # Sobrescrita do método adicionando 10% de bônus
+        return self._salario_base * 1.10
+
+class Estagiario(Funcionario):
+    def calcular_salario(self):
+        # Retorna o salário base sem nenhum bônus adicional (0%)
+        return self._salario_base
+
+# Protegendo a inicialização com try-except para testar a validação de forma segura
+try:
+    # Lista polimórfica contendo diferentes tipos de funcionários
+    equipe = [
+        Gerente("Alice", 8000), 
+        Desenvolvedor("Bruno", 5000),
+        Estagiario("Carla", 1500)
+    ]
+
+    print("--- FOLHA DE PAGAMENTO ---")
+    for membro in equipe:
+        # A chamada calcular_salario() usa polimorfismo para aplicar o cálculo correto da subclasse
+        print(f"Nome: {membro.nome:<10} | Salário Final: R$ {membro.calcular_salario():.2f}")
+
+    # Forçando um erro para demonstrar a validação do salário negativo
+    Funcionario("Invalido", -500)
+except ValueError as e:
+    print(f"\n[Excecao Capturada] {e}")

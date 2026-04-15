@@ -1,0 +1,102 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+// ============================================
+// AIAS Nível 3 - AI-Informed
+// Exercício: Contas Bancárias | Linguagem: C++
+// ============================================
+// Código gerado por IA:
+// - Gemini: estrutura base de herança e polimorfismo em C++
+// - Gemini: revisou a sintaxe e ajudou a encontrar erros durante o processo
+// - Pedi ao Gemini que comentasse o código em locais que fossem necessários
+//
+// Modificações minhas:
+// - Adição do método depositar() na classe base
+// - Regra de negócio na Poupanca: bloqueio de saldo negativo
+// - Regra de negócio na Corrente: utilização de cheque especial
+// - Método render_juros() aplicando taxa ao saldo real
+// - main() modificado para cobrir todos os 4 cenários de teste exigidos
+//
+// Testado em: OnlineGDB C++ no dia 15/04/2026
+// ============================================
+
+class ContaBancaria {
+protected:
+    int numero;
+    double saldo;
+public:
+    ContaBancaria(int n, double s) : numero(n), saldo(s) {}
+    virtual ~ContaBancaria() {}
+    
+    // Método compartilhado para adicionar fundos à conta
+    void depositar(double valor) { 
+        if (valor > 0) saldo += valor; 
+    }
+    
+    // Método virtual puro: força as subclasses a definirem a regra de saque
+    virtual bool sacar(double valor) = 0;
+    
+    double getSaldo() const { return saldo; }
+    int getNumero() const { return numero; }
+};
+
+class ContaPoupanca : public ContaBancaria {
+private:
+    double taxa_juros;
+public:
+    ContaPoupanca(int n, double s, double t) : ContaBancaria(n, s), taxa_juros(t) {}
+    
+    // Calcula os rendimentos com base no saldo atual
+    void render_juros() {
+        saldo += (saldo * taxa_juros);
+    }
+
+    // Regra da Poupança: O saque não pode deixar a conta negativa
+    bool sacar(double valor) override {
+        if (valor > saldo) { 
+            cout << "[CP " << numero << "] Saque de R$ " << valor << " RECUSADO: Poupanca nao permite saldo negativo." << endl;
+            return false; 
+        }
+        saldo -= valor;
+        cout << "[CP " << numero << "] Saque de R$ " << valor << " APROVADO." << endl;
+        return true;
+    }
+};
+
+class ContaCorrente : public ContaBancaria {
+private:
+    double limite_cheque_especial;
+public:
+    ContaCorrente(int n, double s, double l) : ContaBancaria(n, s), limite_cheque_especial(l) {}
+
+    // Regra da Corrente: O saque pode negativar até o limite do cheque especial
+    bool sacar(double valor) override {
+        if (valor <= (saldo + limite_cheque_especial)) {
+            saldo -= valor;
+            cout << "[CC " << numero << "] Saque de R$ " << valor << " APROVADO (Saldo ou Limite utilizado)." << endl;
+            return true;
+        }
+        cout << "[CC " << numero << "] Saque de R$ " << valor << " RECUSADO: Limite excedido." << endl;
+        return false;
+    }
+};
+
+int main() {
+    ContaPoupanca cp(1001, 500.0, 0.01);
+    ContaCorrente cc(2002, 500.0, 300.0);
+
+    cout << "--- TESTES POUPANCA ---" << endl;
+    cp.sacar(200.0); // Cenário 1: Saque válido na poupança
+    cp.sacar(400.0); // Cenário 2: Saque que tornaria negativo (recusado)
+    cp.render_juros();
+    cout << "Saldo atual CP: R$ " << cp.getSaldo() << "\n" << endl;
+
+    cout << "--- TESTES CORRENTE ---" << endl;
+    cc.sacar(700.0); // Cenário 3: Saque dentro do limite especial (saldo fica -200)
+    cc.sacar(200.0); // Cenário 4: Saque além do limite (recusado, limite restante é 100)
+    cout << "Saldo atual CC: R$ " << cc.getSaldo() << endl;
+
+    return 0;
+}

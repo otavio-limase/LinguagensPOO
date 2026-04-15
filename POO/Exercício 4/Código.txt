@@ -1,0 +1,61 @@
+# ============================================
+# AIAS Nível 3 - AI-Informed
+# Exercício: Animais | Linguagem: Ruby
+# ============================================
+# Código gerado por IA:
+# - Gemini: estrutura inicial de Animal e subclasses padrão
+# - Gemini: revisou a sintaxe e ajudou a encontrar erros durante o processo
+# - Pedi ao Gemini que comentasse o código em locais que fossem necessários
+#
+# Modificações minhas:
+# - Implementação das subclasses exigidas: Cachorro, Gato, Pato
+# - Implementação da classe Carro sem herança (para demonstrar Duck Typing)
+# - Adição do animal extra (Lobo) para estender a hierarquia
+# - Comentário técnico sobre o funcionamento do Duck Typing
+#
+# Testado em: OnlineGDB Ruby no dia 15/04/2026
+# Tempo: 20 min (IA) + 30 min (modificações)
+# ============================================
+
+class Animal
+  def falar
+    puts "Som indefinido"
+  end
+end
+
+class Cachorro < Animal
+  def falar; puts "Au au!"; end
+end
+
+class Gato < Animal
+  def falar; puts "Miau!"; end
+end
+
+class Pato < Animal
+  def falar; puts "Quack!"; end
+end
+
+# Classe extra adicionada à hierarquia
+class Lobo < Animal
+  def falar; puts "Auuuu!"; end 
+end
+
+# A classe Carro NÃO herda de Animal. 
+# Como em Ruby o polimorfismo ocorre via "Duck Typing", 
+# o que importa é o objeto responder ao método chamado (:falar), e não sua linhagem.
+class Carro
+  def falar
+    puts "Vrum vrum!"
+  end
+end
+
+# Função que aceita um array heterogêneo
+def fazer_sons(lista_objetos)
+  puts "--- EMITINDO SONS ---"
+  # O operador &:falar invoca o método 'falar' em cada elemento iterado da lista
+  lista_objetos.each(&:falar)
+end
+
+# Atores mistura objetos que herdam de Animal e o objeto Carro que não herda
+atores = [Cachorro.new, Gato.new, Pato.new, Lobo.new, Carro.new]
+fazer_sons(atores)
